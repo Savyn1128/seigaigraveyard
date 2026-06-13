@@ -1,0 +1,1006 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+
+<title>星骸収蔵墓域</title>
+
+<style>
+
+*{
+box-sizing:border-box;
+}
+
+html{
+scroll-behavior:smooth;
+}
+
+body{
+margin:0;
+background:#050811;
+color:#eef;
+font-family:"Yu Gothic UI",sans-serif;
+overflow-x:hidden;
+}
+
+canvas{
+position:fixed;
+inset:0;
+z-index:-10;
+}
+
+header{
+text-align:center;
+padding:60px 20px;
+}
+
+header h1{
+font-size:3rem;
+letter-spacing:.2em;
+margin-bottom:10px;
+}
+
+header p{
+opacity:.8;
+}
+
+nav{
+position:sticky;
+top:0;
+z-index:500;
+background:rgba(8,12,25,.95);
+backdrop-filter:blur(10px);
+padding:15px;
+text-align:center;
+border-bottom:1px solid #223;
+}
+
+nav a{
+color:#b8d4ff;
+text-decoration:none;
+margin:0 10px;
+transition:.3s;
+}
+
+nav a:hover{
+opacity:.6;
+}
+
+.card{
+width:min(900px,90%);
+margin:20px auto;
+padding:25px;
+background:#101828;
+border-radius:16px;
+box-shadow:0 0 20px rgba(0,0,0,.3);
+}
+
+.card h2{
+margin-top:0;
+}
+
+.noticeBox{
+background:#1b2437;
+padding:15px;
+border-left:4px solid #6e91ff;
+border-radius:8px;
+margin-top:15px;
+}
+
+input,
+textarea,
+button{
+width:100%;
+padding:12px;
+margin-top:10px;
+border:none;
+border-radius:8px;
+background:#09101d;
+color:white;
+}
+
+button{
+cursor:pointer;
+}
+
+button:hover{
+opacity:.8;
+}
+
+.hidden{
+display:none !important;
+}
+
+#announcement{
+position:fixed;
+top:20px;
+right:20px;
+width:280px;
+background:#101828;
+padding:15px;
+border-radius:12px;
+z-index:3000;
+}
+
+#paw{
+position:fixed;
+left:20px;
+bottom:20px;
+font-size:32px;
+cursor:pointer;
+z-index:2000;
+transition:.3s;
+}
+
+#diamondEye{
+position:fixed;
+inset:0;
+background:rgba(0,0,0,.92);
+display:flex;
+flex-direction:column;
+justify-content:center;
+align-items:center;
+z-index:99999;
+}
+
+#diamondCore{
+width:180px;
+height:180px;
+border:2px solid white;
+transform:rotate(45deg);
+animation:spinEye 12s linear infinite;
+}
+
+#diamondText{
+margin-top:70px;
+font-size:1.4rem;
+letter-spacing:.15em;
+text-align:center;
+}
+
+@keyframes spinEye{
+from{
+transform:rotate(45deg);
+}
+to{
+transform:rotate(405deg);
+}
+}
+
+#glitchScreen{
+position:fixed;
+inset:0;
+background:black;
+display:flex;
+justify-content:center;
+align-items:center;
+font-size:2rem;
+z-index:999999;
+text-align:center;
+padding:20px;
+}
+
+#pomeContent{
+line-height:2;
+}
+
+@media(max-width:700px){
+
+header h1{
+font-size:2rem;
+}
+
+nav a{
+display:inline-block;
+margin:5px;
+}
+
+.card{
+width:95%;
+}
+
+}
+
+</style>
+</head>
+
+<body>
+    <canvas id="stars"></canvas>
+
+<header>
+<h1>星骸収蔵墓域</h1>
+<p id="welcomeText">
+貴方の亡せものが全てここに
+</p>
+</header>
+
+<nav>
+<a href="#home">HOME</a>
+<a href="#about">墓域</a>
+<a href="#common">共同区画</a>
+<a href="#dream">夢区画</a>
+<a href="#deep">深宙区画</a>
+<a href="#lost">迷子センター</a>
+<a href="#return">返却記録</a>
+<a href="#tour">見学会</a>
+<a href="#history">あゆみ</a>
+<a href="#voice">お客様の声</a>
+<a href="#contact">お問合せ</a>
+</nav>
+
+<section id="home" class="card">
+<h2>HOME</h2>
+<p id="randomMessage"></p>
+</section>
+
+<section id="about" class="card">
+<h2>星骸収蔵墓域について</h2>
+
+<p>
+もう必要無くなったもの、
+落とし物、
+亡せものを土の中で預かっております。
+</p>
+
+</section>
+
+<section id="common" class="card">
+
+<h2>共同区画</h2>
+
+<p>
+希望、羨望、失望、
+その他様々なものを預かっております。
+</p>
+
+</section>
+
+<section id="dream" class="card">
+
+<h2>夢区画</h2>
+
+<p>
+将来の夢、
+未来への輝かしい期待等を預かっております。
+</p>
+
+<div class="noticeBox">
+最近墓荒らしが増えております。見つけ次第処分いたしますのでご承知おきください。
+取り出し希望の方はお問合せください。
+</div>
+
+</section>
+
+<section id="deep" class="card">
+
+<h2>深宙区画</h2>
+
+<p>
+保管が危ういもの、
+消え失せそうなものを厳重に保管しております。
+</p>
+
+<ul id="deepList"></ul>
+
+</section>
+
+<section id="lost" class="card">
+
+<h2>迷子センター</h2>
+
+<p>
+お探しのものを入力してください
+</p>
+
+<input id="lostInput">
+
+<button id="lostBtn">
+検索
+</button>
+
+<p id="lostResult"></p>
+
+</section>
+
+<section id="return" class="card">
+
+<h2>返却記録</h2>
+
+<div id="returnLogs"></div>
+
+</section>
+
+<section id="tour" class="card">
+
+<h2>墓域見学会</h2>
+
+<p>
+共同区画・夢区画等をご案内いたします。
+</p>
+
+<ul>
+<li>墓荒らしの前科がないこと</li>
+<li>担当者の許可を得ていること</li>
+<li>自身の埋葬対象でないこと</li>
+</ul>
+
+<button id="tourBtn">
+応募する
+</button>
+
+<p id="tourResult"></p>
+
+</section>
+
+<section id="history" class="card">
+
+<h2>星骸収蔵墓域のあゆみ</h2>
+
+<p>開設：不明</p>
+<p>管理開始：不明</p>
+<p>初回収蔵：不明</p>
+<p>最古の返却：不明</p>
+
+<hr>
+
+<h3>管理者</h3>
+
+<p>
+Savyn・Ψ・Negh
+</p>
+
+<h3>説明</h3>
+
+<p>
+墓域
+</p>
+
+<small>
+※一部記録は収蔵されています。
+</small>
+
+</section>
+
+<section id="voice" class="card">
+
+<h2>お客様の声</h2>
+
+<p>
+1400歳（移住後）
+幼少期の夢を思い出せました。
+</p>
+
+<p>
+2600歳（移住時）
+久しぶりに息子と喧嘩できました。
+</p>
+
+</section>
+
+<section id="contact" class="card">
+
+<h2>お問合せ</h2>
+
+<form id="contactForm">
+
+<input placeholder="住所">
+
+<input placeholder="メールアドレス">
+
+<input placeholder="携帯番号">
+
+<textarea></textarea>
+
+<button>
+送信
+</button>
+
+</form>
+
+<p id="contactResult"></p>
+
+</section>
+
+<!-- 隠しページ -->
+
+<section id="journal" class="card hidden">
+
+<h2>管理日誌</h2>
+
+<div id="journalContent"></div>
+
+</section>
+
+<section id="kansokuPage" class="card hidden">
+
+<h2>観測記録</h2>
+
+<p>
+観測対象はこちらを認識している可能性があります。
+</p>
+
+</section>
+
+<section id="hakamoriPage" class="card hidden">
+
+<h2>墓守記録</h2>
+
+<p>墓守は墓域ではありません。</p>
+<p>墓守は管理者です。</p>
+<p>管理者は墓域です。</p>
+
+</section>
+
+<section id="pomePage" class="card hidden">
+
+<h2>POME-XXXX-001</h2>
+
+<div id="pomeContent"></div>
+
+</section>
+
+<section id="fake404" class="card hidden">
+
+<h2>404</h2>
+
+<p>
+当該記録は深宙区画へ移送されました。
+</p>
+
+</section>
+
+<section id="admin" class="card hidden">
+
+<h2>管理者ログイン</h2>
+
+<input placeholder="管理者ID">
+
+<input placeholder="認証鍵">
+
+<button onclick="alert('権限不足')">
+ログイン
+</button>
+
+</section>
+
+<div id="announcement" class="hidden"></div>
+
+<div id="paw" class="hidden">
+🐾
+</div>
+
+<div id="diamondEye" class="hidden">
+
+<div id="diamondCore"></div>
+
+<div id="diamondText"></div>
+
+</div>
+
+<div id="glitchScreen" class="hidden"></div>
+<script>
+
+const homeMessages=[
+"回収担当者が巡回中です。",
+"深宙区画は安定しています。",
+"忘却物を回収しました。",
+"共同区画の清掃が完了しました。"
+];
+
+if(new Date().getHours()<5){
+homeMessages.push("生者は眠る時間では？");
+homeMessages.push("帰還を推奨します。");
+homeMessages.push("もしかして眠れないんですか？");
+homeMessages.push("寝不足になってもしりませんからね。");
+}
+
+randomMessage.textContent=
+homeMessages[
+Math.floor(Math.random()*homeMessages.length)
+];
+
+function makeCode(){
+
+const prefixes=[
+"VOID",
+"ASTR",
+"ARC",
+"NXA",
+"CRN"
+];
+
+return prefixes[
+Math.floor(Math.random()*prefixes.length)
+]
++"-"+
+Math.random()
+.toString(36)
+.substring(2,6)
+.toUpperCase()
++"-"+
+String(
+Math.floor(Math.random()*999)
+).padStart(3,"0");
+
+}
+function loadDeepZone(){
+
+deepList.innerHTML="";
+
+for(let i=0;i<10;i++){
+
+let li=document.createElement("li");
+
+if(Math.random()<0.001){
+
+li.textContent="YOU-XXXX-001";
+
+}else{
+
+li.textContent=makeCode();
+
+}
+
+deepList.appendChild(li);
+
+}
+
+}
+
+loadDeepZone();
+
+setInterval(loadDeepZone,30000);
+
+const returnedItems=[
+"幼少期の夢",
+"未来への期待",
+"父親との約束",
+"叶わなかった恋",
+"誰かの優しさ",
+"夏休み",
+"拾われなかった手紙",
+"名前",
+"故郷",
+"昨日"
+];
+
+function loadReturns(){
+
+returnLogs.innerHTML="";
+
+for(let i=0;i<5;i++){
+
+let p=document.createElement("p");
+
+p.textContent=
+"返却完了："+returnedItems[
+Math.floor(Math.random()*returnedItems.length)
+];
+
+returnLogs.appendChild(p);
+
+}
+
+}
+
+loadReturns();
+
+setInterval(loadReturns,60000);
+
+lostBtn.onclick=()=>{
+
+const q=
+lostInput.value.trim().toLowerCase();
+
+if(!q)return;
+
+if(
+q==="pome"||
+q==="ぽめ"||
+q==="ポメ"||
+q==="ポメラニアン"||
+q==="ぽめらにあん"
+){
+
+lostResult.textContent=
+"収蔵対象ではありません。";
+
+return;
+
+}
+
+if(
+q==="私"||
+q==="わたし"||
+q==="僕"||
+q==="ぼく"||
+q==="俺"||
+q==="おれ"||
+q==="自分"
+){
+
+lostResult.textContent=
+"現在も所有中です。…嘘ですよ。";
+
+return;
+
+}
+
+if(
+q==="ねぐ"||
+q==="ネグ"||
+q==="Negh"||
+q==="negh"||
+q==="Ψ"||
+q==="ψ"||
+q==="ぷしー"||
+q==="サヴィン"||
+q==="さう゛ぃん"||
+q==="さヴぃん"||
+q==="Savyn"||
+q==="savyn"||
+q==="さヴぃん・ぷしー・ねぐ"||
+q==="Savyn・Ψ・Negh"||
+q==="Savyn・ψ・Negh"||
+q==="さう゛ぃん・Ψ・ねぐ"||
+q==="さう゛ぃん・ぷしー・ねぐ"||
+q==="サヴィン・Ψ・ネグ"||
+q==="サヴィン・Ψ・ネグ"||
+q==="プシー"
+){
+
+lostResult.textContent=
+"僕をお探しですか？";
+return;
+
+}
+
+if(
+q==="ぷさい"||
+q==="プサイ"
+){
+
+lostResult.textContent=
+"正しい読みはプシーになります。";
+
+return;
+
+}
+
+lostResult.textContent=
+"お預かりしております。";
+
+};
+
+tourBtn.onclick=()=>{
+
+tourResult.textContent=
+"生者の方のご参加はお断りしております。";
+
+};
+
+contactForm.onsubmit=(e)=>{
+
+e.preventDefault();
+
+contactResult.textContent=
+"生者の方からのご応募は固く禁じられております。";
+
+};
+
+const notices=[
+"墓守は現在埋葬作業中です。",
+"返却担当者が巡回中です。",
+"共同区画の清掃が完了しました。",
+"見学会の準備を行っております。"
+];
+
+if(new Date().getHours()===15){
+
+notices.push(
+"ティータイム中です。お急ぎでない方は後ほどお越しください。"
+);
+
+}
+
+function showNotice(){
+
+announcement.textContent=
+notices[
+Math.floor(Math.random()*notices.length)
+];
+
+announcement.classList.remove("hidden");
+
+setTimeout(()=>{
+
+announcement.classList.add("hidden");
+
+},6000);
+
+}
+
+setInterval(()=>{
+
+if(Math.random()<0.12){
+
+showNotice();
+
+}
+
+},20000);
+
+let typed="";
+
+document.addEventListener("keydown",(e)=>{
+
+typed+=(e.key||"").toLowerCase();
+
+typed=typed.slice(-100);
+
+if(typed.endsWith("kansoku")){
+kansokuPage.classList.remove("hidden");
+}
+
+if(typed.endsWith("hakamori")){
+hakamoriPage.classList.remove("hidden");
+}
+
+if(typed.endsWith("404")){
+fake404.classList.remove("hidden");
+}
+
+if(typed.endsWith("kanri")){
+
+journal.classList.remove("hidden");
+
+journalContent.innerHTML=
+"記録???：観測対象がこちらを観測していた。";
+
+}
+
+if(typed.endsWith("pome")){
+openPome();
+}
+
+});
+
+if(Math.random()<0.03){
+
+paw.classList.remove("hidden");
+
+}
+
+let pawEscapes=0;
+
+paw.addEventListener("mouseenter",()=>{
+
+if(pawEscapes>=3)return;
+
+pawEscapes++;
+
+paw.style.left=
+Math.random()*80+"vw";
+
+paw.style.bottom=
+Math.random()*80+"vh";
+
+});
+
+paw.onclick=()=>{
+
+if(pawEscapes>=3){
+
+openPome();
+
+}
+
+};
+
+function openPome(){
+
+pomePage.classList.remove("hidden");
+
+pomeContent.innerHTML=
+"管理番号：POME-XXXX-001<br>"+
+"年齢：観測不能<br>"+
+"左眼内部：星骸収蔵墓域との恒久接続を確認<br>";
+
+setTimeout(()=>{
+
+pomeContent.innerHTML+=
+"<br><br>なんでこんなところまで見てるんですか？";
+
+},3000);
+
+setTimeout(()=>{
+
+pomeContent.innerHTML+=
+"<br><br>僕の犬種までバレちゃったじゃないですか。";
+
+},5000);
+
+setTimeout(()=>{
+
+pomeContent.innerHTML+=
+"<br><br>僕、ここ教えたことありましたっけ。";
+
+},8000);
+
+setTimeout(()=>{
+
+pomeContent.innerHTML+=
+"<br><br>……まぁいいか。";
+
+},11000);
+
+setTimeout(()=>{
+
+pomeContent.innerHTML+=
+"<br><br>だって、ここは僕の墓地ですから。";
+
+},15000);
+
+}
+
+function triggerDiamondEye(){
+
+diamondEye.classList.remove("hidden");
+
+diamondText.innerHTML="";
+
+setTimeout(()=>{
+diamondText.innerHTML="あ。";
+},1000);
+
+setTimeout(()=>{
+diamondText.innerHTML="観測しています。";
+},3000);
+
+setTimeout(()=>{
+diamondText.innerHTML="……";
+},5000);
+
+setTimeout(()=>{
+diamondText.innerHTML=
+"◇<br><small>クリックしてください</small>";
+},7000);
+
+}
+
+diamondEye.onclick=()=>{
+
+const roll=Math.random();
+
+if(roll<0.01){
+
+diamondText.innerHTML=
+"ずっと前から見てましたよ。";
+
+}else if(roll<0.1){
+
+diamondText.innerHTML=
+"なんで僕の目の中まで覗こうとしているんですか？";
+
+}else{
+
+diamondText.innerHTML=
+"貴方はまだこちら側ではありません。";
+
+}
+
+};
+
+setInterval(()=>{
+
+if(Math.random()<0.003){
+
+triggerDiamondEye();
+
+}
+
+},30000);
+
+function startGlitch(){
+
+glitchScreen.classList.remove("hidden");
+
+glitchScreen.innerHTML=
+"▒▒▒▒▒▒▒▒▒▒▒▒";
+
+setTimeout(()=>{
+glitchScreen.innerHTML=
+"文字コードエラーを検知しました";
+},1500);
+
+setTimeout(()=>{
+glitchScreen.innerHTML=
+"あ、すみません。";
+},3000);
+
+setTimeout(()=>{
+glitchScreen.innerHTML=
+"直しますね。";
+},5000);
+
+setTimeout(()=>{
+glitchScreen.classList.add("hidden");
+},8000);
+
+}
+
+setInterval(()=>{
+
+if(Math.random()<0.03){
+
+startGlitch();
+
+}
+
+},60000);
+
+const c=stars;
+const x=c.getContext("2d");
+
+function resize(){
+
+c.width=innerWidth;
+c.height=innerHeight;
+
+}
+
+resize();
+
+window.onresize=resize;
+
+const starArray=[...Array(150)].map(()=>({
+
+x:Math.random()*innerWidth,
+y:Math.random()*innerHeight,
+r:Math.random()*2
+
+}));
+
+function draw(){
+
+x.clearRect(0,0,c.width,c.height);
+
+starArray.forEach(s=>{
+
+x.fillStyle="white";
+
+x.fillRect(
+s.x,
+s.y,
+s.r,
+s.r
+);
+
+s.y+=0.2;
+
+if(s.y>innerHeight){
+
+s.y=0;
+
+}
+
+});
+
+requestAnimationFrame(draw);
+
+}
+
+draw();
+
+if(Math.random()<0.001){
+
+document.title=
+"こちらから見えています";
+
+}
+
+</script>
+
+</body>
+</html>
